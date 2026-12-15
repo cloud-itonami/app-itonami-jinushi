@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-jinushi-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiJinushi",
+  "ontologySha256": "9bbc499f546a7b6a226a49de1bd78f4ef66556e0c79f5c41da27a8498c0a6d48",
+  "ontologyMetadataSha256": "169a5addcab9314e535f1095e791078f0e531b6d8cbd6cfaf15389ec352e62cc",
+  "sdkTreeSha256": "ef2612bf92b796434c7b00ffffe364c855726c2f1927e1a0052e393c42dcff6c",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "21f5e93051afe34a6aba3cd7938025c5e0afab729bb603776de42324f9a63cb4"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "290f9bd7273f6fe0cdced67d44b6397562a86910fda7b0f02ca16822f459f24b"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "aa1272506eb5a4291412d6791644e4b012c85dff1a96a8c12137ad778cd07dda"
+    },
+    {
+      "path": "sdk/ontology/actions/computeValueTrend.ts",
+      "sha256": "8652dbcaf12e2df8fb7f3d4a2c337dc5d391e1fb6d566b3b6522ef6137f2b92e"
+    },
+    {
+      "path": "sdk/ontology/actions/emitDatom.ts",
+      "sha256": "d4858b2c384318e42f2b2e598adbb41832ab7a172f749eb811a670904cc4db04"
+    },
+    {
+      "path": "sdk/ontology/actions/ingestParcel.ts",
+      "sha256": "c9236558e8ff89dc2069fe2fd1de7227807dbaa721dfa069297e6718dbe8d6f9"
+    },
+    {
+      "path": "sdk/ontology/actions/reconcileParcel.ts",
+      "sha256": "cf64e5a6ca25813202dc98896ee3da38a11fe564ac6290845452c3beb2e2f6a9"
+    },
+    {
+      "path": "sdk/ontology/actions/verifyLink.ts",
+      "sha256": "584d1c2eedff24e6975e68ddeb391280a737c764177865d027356e98cfb0b821"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "aa392eda313e6b1694e373e15b25e45c68fc9ed08c1486a26608fce265a89f46"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "c180c1decdd6ed5cb3cdfdc52f312c67205c001bda4a21e12b2aa1fa61ae92b5"
+    },
+    {
+      "path": "sdk/ontology/objects/BuildingStructure.ts",
+      "sha256": "641e591048b9463f6dfbacd51d6a5da22b9cc66e9815210e588ae30556af474c"
+    },
+    {
+      "path": "sdk/ontology/objects/CompanyLink.ts",
+      "sha256": "9ec18595b9ef360cfef2a8934e882cee050612d027639716518e10b438b1287f"
+    },
+    {
+      "path": "sdk/ontology/objects/JurisdictionZone.ts",
+      "sha256": "f11028c7f0541f2a7153728e40f2f5998508e9edb64ada6018f5c02814560dc3"
+    },
+    {
+      "path": "sdk/ontology/objects/LandParcel.ts",
+      "sha256": "6ec2e0c01748fc69e0d40c4e71d5b7a220c0e01c138e099c6279e5e57365cb85"
+    },
+    {
+      "path": "sdk/ontology/objects/SocialSignal.ts",
+      "sha256": "8c88afa123810478aaffcc8bbb6a47f29485de47984160dde76fdfd0bf0e15ee"
+    },
+    {
+      "path": "sdk/ontology/objects/ValueTrendRecord.ts",
+      "sha256": "ed0f920efc41a4a7f4972bced9ed554b7ceecbbaa4979bec62e043991c4c7d17"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}

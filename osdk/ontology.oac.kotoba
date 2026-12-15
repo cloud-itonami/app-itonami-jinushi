@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-jinushi
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.jinushilandownership.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-jinushi")
+  (:iri-base "https://itonami.cloud/ns/jinushi-land-ownership#")
+
+  (class :jinushi-land-ownership/LandParcel
+    (:extends [:kotoba/Resource])
+    (:implements [:jinushi-land-ownership/DomainGovernedArtifact])
+    (:primary-key :jinushi-land-ownership/entityId)
+    (:required [:jinushi-land-ownership/entityId :jinushi-land-ownership/jurisdictionCode :jinushi-land-ownership/coverageScore :jinushi-land-ownership/ownerType :jinushi-land-ownership/ingestedAt :jinushi-land-ownership/isReconciled])
+    (:invariant "Every LandParcel must originate from a declared dataset in manifest.edn and carry a non-null jurisdictionCode.")
+    (:meaning "Defines the dataset contract for raw land parcel acquisition artifacts consumed by the jinushi actor."))
+
+  (class :jinushi-land-ownership/BuildingStructure
+    (:extends [:kotoba/Resource])
+    (:implements [:jinushi-land-ownership/DomainGovernedArtifact])
+    (:primary-key :jinushi-land-ownership/entityId)
+    (:required [:jinushi-land-ownership/entityId :jinushi-land-ownership/footprintArea :jinushi-land-ownership/buildingHeight :jinushi-land-ownership/sourceDataset :jinushi-land-ownership/confidenceLevel :jinushi-land-ownership/lastVerifiedAt])
+    (:invariant "isReconciled must be false until both reconcile and verify methods return success for the entityId.")
+    (:meaning "Enforces that no parcel is marked reconciled without passing through the reconcile and verify method chain."))
+
+  (class :jinushi-land-ownership/JurisdictionZone
+    (:extends [:kotoba/Resource])
+    (:implements [:jinushi-land-ownership/DomainGovernedArtifact])
+    (:primary-key :jinushi-land-ownership/entityId)
+    (:required [:jinushi-land-ownership/entityId :jinushi-land-ownership/zoneCode :jinushi-land-ownership/meshId :jinushi-land-ownership/parcelCount :jinushi-land-ownership/isActive])
+    (:invariant "stateMachineState must transition only through declared states; no signal may be emitted while in a terminal state.")
+    (:meaning "Governs the lifecycle of social signals through the social_post state machine defined in cells/social_post."))
+
+  (class :jinushi-land-ownership/SocialSignal
+    (:extends [:kotoba/Resource])
+    (:implements [:jinushi-land-ownership/DomainGovernedArtifact])
+    (:primary-key :jinushi-land-ownership/entityId)
+    (:required [:jinushi-land-ownership/entityId :jinushi-land-ownership/signalType :jinushi-land-ownership/stateMachineState :jinushi-land-ownership/relevanceScore :jinushi-land-ownership/emittedAt])
+    (:invariant "coverageScore for any JurisdictionZone must be in [0.0, 1.0]; zones below threshold trigger re-ingestion.")
+    (:meaning "Tracks coverage completeness across jurisdiction zones using the coverage method."))
+
+  (class :jinushi-land-ownership/ValueTrendRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:jinushi-land-ownership/DomainGovernedArtifact])
+    (:primary-key :jinushi-land-ownership/entityId)
+    (:required [:jinushi-land-ownership/entityId :jinushi-land-ownership/dvfValue :jinushi-land-ownership/trendDirection :jinushi-land-ownership/diffMagnitude :jinushi-land-ownership/observedAt])
+    (:invariant "No datom may be emitted outside the jinushi namespace or for datasets not declared in manifest.edn.")
+    (:meaning "Ensures datom emission respects the actor-owned namespace boundary (jinushi.*) and dataset contract."))
+
+  (class :jinushi-land-ownership/CompanyLink
+    (:extends [:kotoba/Resource])
+    (:implements [:jinushi-land-ownership/DomainGovernedArtifact])
+    (:primary-key :jinushi-land-ownership/entityId)
+    (:required [:jinushi-land-ownership/entityId :jinushi-land-ownership/linkedEntityName :jinushi-land-ownership/linkStrength :jinushi-land-ownership/isVerified :jinushi-land-ownership/linkedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An entity link between a land parcel or building and a corporate entity, established via the company_link method."))
+
+  (relation :jinushi-land-ownership/parcelInZone
+    (:from :jinushi-land-ownership/JurisdictionZone)
+    (:to :jinushi-land-ownership/LandParcel)
+    (:foreign-key :jinushi-land-ownership/entityId))
+
+  (relation :jinushi-land-ownership/buildingOnParcel
+    (:from :jinushi-land-ownership/LandParcel)
+    (:to :jinushi-land-ownership/BuildingStructure)
+    (:foreign-key :jinushi-land-ownership/entityId))
+
+  (relation :jinushi-land-ownership/signalForParcel
+    (:from :jinushi-land-ownership/LandParcel)
+    (:to :jinushi-land-ownership/SocialSignal)
+    (:foreign-key :jinushi-land-ownership/entityId))
+
+  (relation :jinushi-land-ownership/trendForBuilding
+    (:from :jinushi-land-ownership/BuildingStructure)
+    (:to :jinushi-land-ownership/ValueTrendRecord)
+    (:foreign-key :jinushi-land-ownership/entityId))
+
+  (relation :jinushi-land-ownership/companyLinkedToParcel
+    (:from :jinushi-land-ownership/LandParcel)
+    (:to :jinushi-land-ownership/CompanyLink)
+    (:foreign-key :jinushi-land-ownership/entityId))
+
+  (action :jinushi-land-ownership/ingest-parcel
+    (:target :jinushi-land-ownership/LandParcel)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates or updates a LandParcel record from raw acquisition artifacts via the ingest method pipeline."))
+
+  (action :jinushi-land-ownership/reconcile-parcel
+    (:target :jinushi-land-ownership/LandParcel)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Runs the reconcile method to verify and merge parcel records against jurisdictional and building sources."))
+
+  (action :jinushi-land-ownership/emit-datom
+    (:target :jinushi-land-ownership/SocialSignal)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Emits a processed social signal as a datom via the datom_emit method for downstream consumption."))
+
+  (action :jinushi-land-ownership/verify-link
+    (:target :jinushi-land-ownership/CompanyLink)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Triggers the verify method to validate a company link against external registry sources."))
+
+  (action :jinushi-land-ownership/compute-value-trend
+    (:target :jinushi-land-ownership/ValueTrendRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Calculates a new value trend observation using DVF values and diff methods for a building."))
+
+)
