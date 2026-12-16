@@ -7,8 +7,10 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   BuildingStructure,
   CompanyLink,
+  RepositoryAnchor,
   JurisdictionZone,
   LandParcel,
+  SekaiShushuDomain,
   SocialSignal,
   ValueTrendRecord,
 } from './ontology/objects.js';

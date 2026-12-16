@@ -11,14 +11,26 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace computeValueTrend {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    computedAt: {
+      displayName: 'ComputedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    diffMagnitude: {
-      displayName: 'DiffMagnitude';
+    dvfPerSqft: {
+      displayName: 'DvfPerSqft';
       multiplicity: false;
       nullable: false;
       type: 'double';
@@ -53,11 +65,29 @@ export namespace computeValueTrend {
       nullable: false;
       type: 'string';
     };
-    observedAt: {
-      displayName: 'ObservedAt';
+    isAnomalous: {
+      displayName: 'IsAnomalous';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    observationDate: {
+      displayName: 'ObservationDate';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     trendDirection: {
       displayName: 'TrendDirection';
@@ -80,12 +110,16 @@ export namespace computeValueTrend {
   };
 
   /**
-   * Calculates a new value trend observation using DVF values and diff methods for a building.
+   * Compute a new value-trend data point for a land parcel using DVF values and market signals, flagging anomalies.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly computedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly diffMagnitude: ActionParam.PrimitiveType<'double'>;
+    readonly dvfPerSqft: ActionParam.PrimitiveType<'double'>;
 
     readonly dvfValue: ActionParam.PrimitiveType<'double'>;
 
@@ -97,7 +131,13 @@ export namespace computeValueTrend {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly observedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly isAnomalous?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly observationDate?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly trendDirection: ActionParam.PrimitiveType<'string'>;
 
@@ -109,7 +149,7 @@ export namespace computeValueTrend {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Calculates a new value trend observation using DVF values and diff methods for a building.
+     * Compute a new value-trend data point for a land parcel using DVF values and market signals, flagging anomalies.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: computeValueTrend.Params,
@@ -124,20 +164,25 @@ export namespace computeValueTrend {
 }
 
 /**
- * Calculates a new value trend observation using DVF values and diff methods for a building.
+ * Compute a new value-trend data point for a land parcel using DVF values and market signals, flagging anomalies.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [computedAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"double">} diffMagnitude
+ * @param {ActionParam.PrimitiveType<"double">} dvfPerSqft
  * @param {ActionParam.PrimitiveType<"double">} dvfValue
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} [observedAt]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isAnomalous]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [observationDate]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} trendDirection
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -145,7 +190,7 @@ export namespace computeValueTrend {
 export interface computeValueTrend extends ActionDefinition<computeValueTrend.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'computeValueTrend';
-    description: 'Calculates a new value trend observation using DVF values and diff methods for a building.';
+    description: 'Compute a new value-trend data point for a land parcel using DVF values and market signals, flagging anomalies.';
     displayName: 'Compute Value Trend';
     modifiedEntities: {
       ValueTrendRecord: {

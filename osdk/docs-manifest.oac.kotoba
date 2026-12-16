@@ -1,0 +1,30 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-jinushi
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.jinushilandownership.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-jinushi")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 3)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 22588)
+    (:md/sha256 "07d41dadaf26e003816e1d473caa40b42c43f7864251779d18d77f95d95bdbd4"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "PRODUCTION.md")
+    (:md/role :doc)
+    (:md/bytes 4046)
+    (:md/sha256 "34a5903e3bdbb4528117333e8044fa41e6ecaa129d39fba13d255fd98d2e9dee"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 758)
+    (:md/sha256 "d1f9bd23f52e717dc14e1caa4e8440c19c8e67eee2a1661e2fab77d6209186c8"))
+
+)

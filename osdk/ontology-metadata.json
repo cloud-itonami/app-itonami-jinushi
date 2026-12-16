@@ -2,7 +2,7 @@
   "actionTypes": {
     "compute-value-trend": {
       "apiName": "compute-value-trend",
-      "description": "Calculates a new value trend observation using DVF values and diff methods for a building.",
+      "description": "Compute a new value-trend data point for a land parcel using DVF values and market signals, flagging anomalies.",
       "displayName": "Compute Value Trend",
       "operations": [
         {
@@ -11,6 +11,24 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "computedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ComputedAt",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -20,12 +38,12 @@
           "required": true,
           "typeClasses": []
         },
-        "diffMagnitude": {
+        "dvfPerSqft": {
           "dataType": {
             "type": "double"
           },
           "description": "",
-          "displayName": "DiffMagnitude",
+          "displayName": "DvfPerSqft",
           "required": true,
           "typeClasses": []
         },
@@ -118,12 +136,39 @@
             }
           }
         },
-        "observedAt": {
+        "isAnomalous": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsAnomalous",
+          "required": false,
+          "typeClasses": []
+        },
+        "observationDate": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "ObservedAt",
+          "displayName": "ObservationDate",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -160,15 +205,24 @@
     },
     "emit-datom": {
       "apiName": "emit-datom",
-      "description": "Emits a processed social signal as a datom via the datom_emit method for downstream consumption.",
+      "description": "Emit a datom (entity-attribute-value triple) for a reconciled land parcel into the downstream datom store for graph traversal.",
       "displayName": "Emit Datom",
       "operations": [
         {
-          "objectTypeApiName": "SocialSignal",
+          "objectTypeApiName": "LandParcel",
           "type": "createObject"
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -185,15 +239,6 @@
           "description": "",
           "displayName": "EgressPermitted",
           "required": true,
-          "typeClasses": []
-        },
-        "emittedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "EmittedAt",
-          "required": false,
           "typeClasses": []
         },
         "entityId": {
@@ -267,31 +312,58 @@
             }
           }
         },
-        "relevanceScore": {
+        "landAreaSqft": {
           "dataType": {
             "type": "double"
           },
           "description": "",
-          "displayName": "RelevanceScore",
-          "required": true,
+          "displayName": "LandAreaSqft",
+          "required": false,
           "typeClasses": []
         },
-        "signalType": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SignalType",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
-        "stateMachineState": {
+        "osmId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "StateMachineState",
+          "displayName": "OsmId",
           "required": true,
+          "typeClasses": []
+        },
+        "ownerType": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OwnerType",
+          "required": false,
+          "typeClasses": []
+        },
+        "parcelBbl": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ParcelBbl",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -303,12 +375,30 @@
           "required": false,
           "typeClasses": []
         },
+        "useCode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "UseCode",
+          "required": false,
+          "typeClasses": []
+        },
         "validationDigest": {
           "dataType": {
             "type": "string"
           },
           "description": "",
           "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        },
+        "wdqsUri": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "WdqsUri",
           "required": true,
           "typeClasses": []
         }
@@ -318,7 +408,7 @@
     },
     "ingest-parcel": {
       "apiName": "ingest-parcel",
-      "description": "Creates or updates a LandParcel record from raw acquisition artifacts via the ingest method pipeline.",
+      "description": "Ingest a new land parcel record from NYC PLUTO, OSM, or WDQS source data, computing initial confidence and setting reconciliation status to false.",
       "displayName": "Ingest Parcel",
       "operations": [
         {
@@ -327,13 +417,13 @@
         }
       ],
       "parameters": {
-        "coverageScore": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "CoverageScore",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -425,30 +515,30 @@
             }
           }
         },
-        "ingestedAt": {
+        "landAreaSqft": {
           "dataType": {
-            "type": "timestamp"
+            "type": "double"
           },
           "description": "",
-          "displayName": "IngestedAt",
+          "displayName": "LandAreaSqft",
           "required": false,
           "typeClasses": []
         },
-        "isReconciled": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsReconciled",
-          "required": false,
-          "typeClasses": []
-        },
-        "jurisdictionCode": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "JurisdictionCode",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "osmId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OsmId",
           "required": true,
           "typeClasses": []
         },
@@ -458,7 +548,25 @@
           },
           "description": "",
           "displayName": "OwnerType",
+          "required": false,
+          "typeClasses": []
+        },
+        "parcelBbl": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ParcelBbl",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -470,12 +578,30 @@
           "required": false,
           "typeClasses": []
         },
+        "useCode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "UseCode",
+          "required": false,
+          "typeClasses": []
+        },
         "validationDigest": {
           "dataType": {
             "type": "string"
           },
           "description": "",
           "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        },
+        "wdqsUri": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "WdqsUri",
           "required": true,
           "typeClasses": []
         }
@@ -485,7 +611,7 @@
     },
     "reconcile-parcel": {
       "apiName": "reconcile-parcel",
-      "description": "Runs the reconcile method to verify and merge parcel records against jurisdictional and building sources.",
+      "description": "Reconcile a land parcel across multiple data sources, computing a confidence score and updating the reconciled flag and timestamp.",
       "displayName": "Reconcile Parcel",
       "operations": [
         {
@@ -494,13 +620,13 @@
         }
       ],
       "parameters": {
-        "coverageScore": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "CoverageScore",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -592,30 +718,30 @@
             }
           }
         },
-        "ingestedAt": {
+        "landAreaSqft": {
           "dataType": {
-            "type": "timestamp"
+            "type": "double"
           },
           "description": "",
-          "displayName": "IngestedAt",
+          "displayName": "LandAreaSqft",
           "required": false,
           "typeClasses": []
         },
-        "isReconciled": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsReconciled",
-          "required": false,
-          "typeClasses": []
-        },
-        "jurisdictionCode": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "JurisdictionCode",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "osmId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OsmId",
           "required": true,
           "typeClasses": []
         },
@@ -625,7 +751,25 @@
           },
           "description": "",
           "displayName": "OwnerType",
+          "required": false,
+          "typeClasses": []
+        },
+        "parcelBbl": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ParcelBbl",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -637,12 +781,30 @@
           "required": false,
           "typeClasses": []
         },
+        "useCode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "UseCode",
+          "required": false,
+          "typeClasses": []
+        },
         "validationDigest": {
           "dataType": {
             "type": "string"
           },
           "description": "",
           "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        },
+        "wdqsUri": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "WdqsUri",
           "required": true,
           "typeClasses": []
         }
@@ -652,8 +814,8 @@
     },
     "verify-link": {
       "apiName": "verify-link",
-      "description": "Triggers the verify method to validate a company link against external registry sources.",
-      "displayName": "Verify Company Link",
+      "description": "Verify a company-to-parcel link against corporate registry sources, updating the verification status.",
+      "displayName": "Verify Link",
       "operations": [
         {
           "objectTypeApiName": "CompanyLink",
@@ -661,6 +823,33 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "companyName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CompanyName",
+          "required": true,
+          "typeClasses": []
+        },
+        "companyType": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CompanyType",
+          "required": true,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -756,16 +945,7 @@
           },
           "description": "",
           "displayName": "IsVerified",
-          "required": true,
-          "typeClasses": []
-        },
-        "linkStrength": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "LinkStrength",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
         "linkedAt": {
@@ -777,13 +957,31 @@
           "required": false,
           "typeClasses": []
         },
-        "linkedEntityName": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "LinkedEntityName",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "registrationNumber": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RegistrationNumber",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -811,117 +1009,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-jinushi under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "BuildingStructure": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -934,16 +1124,8 @@
           "cardinality": "ONE",
           "displayName": "parcel",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.LandParcel.building-on-parcel.BuildingStructure",
+          "linkTypeRid": "ri.LandParcel.parcel-contains-building.BuildingStructure",
           "objectTypeApiName": "LandParcel",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "trends",
-          "cardinality": "MANY",
-          "displayName": "trends",
-          "linkTypeRid": "ri.BuildingStructure.trend-for-building.ValueTrendRecord",
-          "objectTypeApiName": "ValueTrendRecord",
           "status": "ACTIVE"
         }
       ],
@@ -951,7 +1133,7 @@
         "aliases": [],
         "apiName": "BuildingStructure",
         "datasources": [],
-        "description": "A building footprint or structure record derived from OSM buildings or NYC PLUTO sources.",
+        "description": "A building footprint or structure record derived from OSM or NYC PLUTO, linked to its parent land parcel.",
         "displayName": "Building Structure",
         "icon": {
           "color": "#2D72D2",
@@ -961,24 +1143,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "buildingHeight": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "BuildingHeight",
-            "rid": "ri.BuildingStructure.buildingHeight",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "confidenceLevel": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "ConfidenceLevel",
-            "rid": "ri.BuildingStructure.confidenceLevel",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.BuildingStructure.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1033,12 +1203,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "footprintArea": {
+          "footprintAreaSqft": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "FootprintArea",
-            "rid": "ri.BuildingStructure.footprintArea",
+            "displayName": "FootprintAreaSqft",
+            "rid": "ri.BuildingStructure.footprintAreaSqft",
             "status": {
               "type": "active"
             },
@@ -1057,24 +1227,72 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastVerifiedAt": {
+          "grossFloorArea": {
             "dataType": {
-              "type": "timestamp"
+              "type": "double"
             },
-            "displayName": "LastVerifiedAt",
-            "rid": "ri.BuildingStructure.lastVerifiedAt",
+            "displayName": "GrossFloorArea",
+            "rid": "ri.BuildingStructure.grossFloorArea",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sourceDataset": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SourceDataset",
-            "rid": "ri.BuildingStructure.sourceDataset",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.BuildingStructure.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "osmId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OsmId",
+            "rid": "ri.BuildingStructure.osmId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "plutoBin": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "PlutoBin",
+            "rid": "ri.BuildingStructure.plutoBin",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.BuildingStructure.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "storyCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "StoryCount",
+            "rid": "ri.BuildingStructure.storyCount",
             "status": {
               "type": "active"
             },
@@ -1104,6 +1322,18 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
+          },
+          "yearBuilt": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "YearBuilt",
+            "rid": "ri.BuildingStructure.yearBuilt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
           }
         },
         "rid": "ri.BuildingStructure",
@@ -1115,7 +1345,7 @@
     "CompanyLink": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1128,7 +1358,7 @@
           "cardinality": "ONE",
           "displayName": "parcel",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.LandParcel.company-linked-to-parcel.CompanyLink",
+          "linkTypeRid": "ri.LandParcel.parcel-linked-to-company.CompanyLink",
           "objectTypeApiName": "LandParcel",
           "status": "ACTIVE"
         }
@@ -1137,7 +1367,7 @@
         "aliases": [],
         "apiName": "CompanyLink",
         "datasources": [],
-        "description": "An entity link between a land parcel or building and a corporate entity, established via the company_link method.",
+        "description": "A link between a land parcel and a corporate entity, derived from deed records or corporate registry lookups.",
         "displayName": "Company Link",
         "icon": {
           "color": "#2D72D2",
@@ -1147,6 +1377,42 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CompanyLink.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "companyName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CompanyName",
+            "rid": "ri.CompanyLink.companyName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "companyType": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CompanyType",
+            "rid": "ri.CompanyLink.companyType",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1219,18 +1485,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "linkStrength": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "LinkStrength",
-            "rid": "ri.CompanyLink.linkStrength",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "linkedAt": {
             "dataType": {
               "type": "timestamp"
@@ -1243,12 +1497,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "linkedEntityName": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "LinkedEntityName",
-            "rid": "ri.CompanyLink.linkedEntityName",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CompanyLink.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "registrationNumber": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RegistrationNumber",
+            "rid": "ri.CompanyLink.registrationNumber",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CompanyLink.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1289,7 +1567,7 @@
     "JurisdictionZone": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1298,10 +1576,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "parcels",
-          "cardinality": "MANY",
-          "displayName": "parcels",
-          "linkTypeRid": "ri.JurisdictionZone.parcel-in-zone.LandParcel",
+          "apiName": "parcel",
+          "cardinality": "ONE",
+          "displayName": "parcel",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.LandParcel.parcel-in-zone.JurisdictionZone",
           "objectTypeApiName": "LandParcel",
           "status": "ACTIVE"
         }
@@ -1310,7 +1589,7 @@
         "aliases": [],
         "apiName": "JurisdictionZone",
         "datasources": [],
-        "description": "A geographic or administrative jurisdiction zone used to scope parcel and building ingestion.",
+        "description": "A geographic or regulatory jurisdiction zone (borough, council district, community board) used to scope parcel and building records.",
         "displayName": "Jurisdiction Zone",
         "icon": {
           "color": "#2D72D2",
@@ -1320,6 +1599,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.JurisdictionZone.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "coveragePct": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "CoveragePct",
+            "rid": "ri.JurisdictionZone.coveragePct",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1380,36 +1683,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isActive": {
+          "lastCoverageCheck": {
             "dataType": {
-              "type": "boolean"
+              "type": "timestamp"
             },
-            "displayName": "IsActive",
-            "rid": "ri.JurisdictionZone.isActive",
+            "displayName": "LastCoverageCheck",
+            "rid": "ri.JurisdictionZone.lastCoverageCheck",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "meshId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "MeshId",
-            "rid": "ri.JurisdictionZone.meshId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.JurisdictionZone.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "parcelCount": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "ParcelCount",
-            "rid": "ri.JurisdictionZone.parcelCount",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.JurisdictionZone.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1451,6 +1754,30 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
+          },
+          "zoneName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ZoneName",
+            "rid": "ri.JurisdictionZone.zoneName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "zoneType": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ZoneType",
+            "rid": "ri.JurisdictionZone.zoneType",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
           }
         },
         "rid": "ri.JurisdictionZone",
@@ -1462,7 +1789,7 @@
     "LandParcel": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1471,36 +1798,62 @@
       },
       "linkTypes": [
         {
-          "apiName": "zone",
-          "cardinality": "ONE",
-          "displayName": "zone",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.JurisdictionZone.parcel-in-zone.LandParcel",
-          "objectTypeApiName": "JurisdictionZone",
-          "status": "ACTIVE"
-        },
-        {
           "apiName": "buildings",
           "cardinality": "MANY",
           "displayName": "buildings",
-          "linkTypeRid": "ri.LandParcel.building-on-parcel.BuildingStructure",
+          "linkTypeRid": "ri.LandParcel.parcel-contains-building.BuildingStructure",
           "objectTypeApiName": "BuildingStructure",
           "status": "ACTIVE"
         },
         {
-          "apiName": "signals",
+          "apiName": "zones",
           "cardinality": "MANY",
-          "displayName": "signals",
-          "linkTypeRid": "ri.LandParcel.signal-for-parcel.SocialSignal",
-          "objectTypeApiName": "SocialSignal",
+          "displayName": "zones",
+          "linkTypeRid": "ri.LandParcel.parcel-in-zone.JurisdictionZone",
+          "objectTypeApiName": "JurisdictionZone",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "valueTrends",
+          "cardinality": "MANY",
+          "displayName": "valueTrends",
+          "linkTypeRid": "ri.LandParcel.parcel-has-value-trend.ValueTrendRecord",
+          "objectTypeApiName": "ValueTrendRecord",
           "status": "ACTIVE"
         },
         {
           "apiName": "companyLinks",
           "cardinality": "MANY",
           "displayName": "companyLinks",
-          "linkTypeRid": "ri.LandParcel.company-linked-to-parcel.CompanyLink",
+          "linkTypeRid": "ri.LandParcel.parcel-linked-to-company.CompanyLink",
           "objectTypeApiName": "CompanyLink",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "socialSignal",
+          "cardinality": "ONE",
+          "displayName": "socialSignal",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.SocialSignal.social-signal-corroborates.LandParcel",
+          "objectTypeApiName": "SocialSignal",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.jinushi-land-ownership-to-repository-anchor.LandParcel",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.jinushi-land-ownership-to-canonical-parent.LandParcel",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1508,7 +1861,7 @@
         "aliases": [],
         "apiName": "LandParcel",
         "datasources": [],
-        "description": "A geospatial land parcel record ingested from raw acquisition artifacts (OSM, NYC PLUTO, WDQS) and reconciled into canonical form.",
+        "description": "A geospatial land parcel record ingested from NYC PLUTO, OSM, or WDQS sources and reconciled against ownership registries.",
         "displayName": "Land Parcel",
         "icon": {
           "color": "#2D72D2",
@@ -1518,12 +1871,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "coverageScore": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "CoverageScore",
-            "rid": "ri.LandParcel.coverageScore",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.LandParcel.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1590,36 +1943,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "ingestedAt": {
+          "landAreaSqft": {
             "dataType": {
-              "type": "timestamp"
+              "type": "double"
             },
-            "displayName": "IngestedAt",
-            "rid": "ri.LandParcel.ingestedAt",
+            "displayName": "LandAreaSqft",
+            "rid": "ri.LandParcel.landAreaSqft",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isReconciled": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsReconciled",
-            "rid": "ri.LandParcel.isReconciled",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "jurisdictionCode": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "JurisdictionCode",
-            "rid": "ri.LandParcel.jurisdictionCode",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.LandParcel.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "osmId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OsmId",
+            "rid": "ri.LandParcel.osmId",
             "status": {
               "type": "active"
             },
@@ -1638,12 +1991,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "parcelBbl": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ParcelBbl",
+            "rid": "ri.LandParcel.parcelBbl",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.LandParcel.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "updatedAt": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "UpdatedAt",
             "rid": "ri.LandParcel.updatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "useCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "UseCode",
+            "rid": "ri.LandParcel.useCode",
             "status": {
               "type": "active"
             },
@@ -1661,6 +2050,18 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
+          },
+          "wdqsUri": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "WdqsUri",
+            "rid": "ri.LandParcel.wdqsUri",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
           }
         },
         "rid": "ri.LandParcel",
@@ -1672,7 +2073,7 @@
     "SocialSignal": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1681,11 +2082,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "parcel",
-          "cardinality": "ONE",
-          "displayName": "parcel",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.LandParcel.signal-for-parcel.SocialSignal",
+          "apiName": "corroboratedParcels",
+          "cardinality": "MANY",
+          "displayName": "corroboratedParcels",
+          "linkTypeRid": "ri.SocialSignal.social-signal-corroborates.LandParcel",
           "objectTypeApiName": "LandParcel",
           "status": "ACTIVE"
         }
@@ -1694,7 +2094,7 @@
         "aliases": [],
         "apiName": "SocialSignal",
         "datasources": [],
-        "description": "A social post or signal ingested via the social method and processed through the state machine for ownership intelligence.",
+        "description": "A social media or public signal related to land ownership, used as a corroborating input for reconciliation confidence.",
         "displayName": "Social Signal",
         "icon": {
           "color": "#2D72D2",
@@ -1704,6 +2104,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SocialSignal.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1722,18 +2134,6 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.SocialSignal.egressPermitted",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "emittedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "EmittedAt",
-            "rid": "ri.SocialSignal.emittedAt",
             "status": {
               "type": "active"
             },
@@ -1776,6 +2176,30 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "isVerified": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsVerified",
+            "rid": "ri.SocialSignal.isVerified",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SocialSignal.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "relevanceScore": {
             "dataType": {
               "type": "double"
@@ -1788,24 +2212,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "signalType": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SignalType",
-            "rid": "ri.SocialSignal.signalType",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SocialSignal.repositoryAnchorId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "stateMachineState": {
+          "signalText": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "StateMachineState",
-            "rid": "ri.SocialSignal.stateMachineState",
+            "displayName": "SignalText",
+            "rid": "ri.SocialSignal.signalText",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "signalTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "SignalTimestamp",
+            "rid": "ri.SocialSignal.signalTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sourcePlatform": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SourcePlatform",
+            "rid": "ri.SocialSignal.sourcePlatform",
             "status": {
               "type": "active"
             },
@@ -1846,7 +2294,7 @@
     "ValueTrendRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1855,12 +2303,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "building",
+          "apiName": "parcel",
           "cardinality": "ONE",
-          "displayName": "building",
+          "displayName": "parcel",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.BuildingStructure.trend-for-building.ValueTrendRecord",
-          "objectTypeApiName": "BuildingStructure",
+          "linkTypeRid": "ri.LandParcel.parcel-has-value-trend.ValueTrendRecord",
+          "objectTypeApiName": "LandParcel",
           "status": "ACTIVE"
         }
       ],
@@ -1868,7 +2316,7 @@
         "aliases": [],
         "apiName": "ValueTrendRecord",
         "datasources": [],
-        "description": "A computed value trend observation derived from DVF values and diff methods for property valuation tracking.",
+        "description": "A computed value-trend data point for a land parcel, derived from DVF (deed transfer) values and market signals.",
         "displayName": "Value Trend Record",
         "icon": {
           "color": "#2D72D2",
@@ -1878,6 +2326,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ValueTrendRecord.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "computedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ComputedAt",
+            "rid": "ri.ValueTrendRecord.computedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1890,12 +2362,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "diffMagnitude": {
+          "dvfPerSqft": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "DiffMagnitude",
-            "rid": "ri.ValueTrendRecord.diffMagnitude",
+            "displayName": "DvfPerSqft",
+            "rid": "ri.ValueTrendRecord.dvfPerSqft",
             "status": {
               "type": "active"
             },
@@ -1962,12 +2434,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "observedAt": {
+          "isAnomalous": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsAnomalous",
+            "rid": "ri.ValueTrendRecord.isAnomalous",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "observationDate": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "ObservedAt",
-            "rid": "ri.ValueTrendRecord.observedAt",
+            "displayName": "ObservationDate",
+            "rid": "ri.ValueTrendRecord.observationDate",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ValueTrendRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ValueTrendRecord.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2016,54 +2524,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "jinushiLandOwnershipGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "jinushiLandOwnershipGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.jinushi-land-ownership-to-repository-anchor.LandParcel",
+          "objectTypeApiName": "LandParcel",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "jinushiLandOwnershipDomainItems",
+          "cardinality": "MANY",
+          "displayName": "jinushiLandOwnershipDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.jinushi-land-ownership-to-canonical-parent.LandParcel",
+          "objectTypeApiName": "LandParcel",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiJinushi",
-    "description": "Ontology for world land-ownership acquisition, reconciliation, and jurisdictional coverage tracking across parcels, buildings, and social signals.",
+    "description": "Ontology for land-ownership acquisition, reconciliation, and value-trend tracking across parcels, buildings, jurisdictions, and social signals.",
     "displayName": "Jinushi Land Ownership Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-jinushi-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

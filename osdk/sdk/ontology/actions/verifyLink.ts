@@ -11,6 +11,24 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace verifyLink {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    companyName: {
+      displayName: 'CompanyName';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    companyType: {
+      displayName: 'CompanyType';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -44,7 +62,7 @@ export namespace verifyLink {
     isVerified: {
       displayName: 'IsVerified';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'boolean';
     };
     linkedAt: {
@@ -53,17 +71,23 @@ export namespace verifyLink {
       nullable: true;
       type: 'timestamp';
     };
-    linkedEntityName: {
-      displayName: 'LinkedEntityName';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    registrationNumber: {
+      displayName: 'RegistrationNumber';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    linkStrength: {
-      displayName: 'LinkStrength';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
-      type: 'double';
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,9 +104,15 @@ export namespace verifyLink {
   };
 
   /**
-   * Triggers the verify method to validate a company link against external registry sources.
+   * Verify a company-to-parcel link against corporate registry sources, updating the verification status.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly companyName: ActionParam.PrimitiveType<'string'>;
+
+    readonly companyType: ActionParam.PrimitiveType<'string'>;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -93,13 +123,15 @@ export namespace verifyLink {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isVerified: ActionParam.PrimitiveType<'boolean'>;
+    readonly isVerified?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly linkedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly linkedEntityName: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly linkStrength: ActionParam.PrimitiveType<'double'>;
+    readonly registrationNumber: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +141,7 @@ export namespace verifyLink {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Triggers the verify method to validate a company link against external registry sources.
+     * Verify a company-to-parcel link against corporate registry sources, updating the verification status.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: verifyLink.Params,
@@ -124,29 +156,33 @@ export namespace verifyLink {
 }
 
 /**
- * Triggers the verify method to validate a company link against external registry sources.
+ * Verify a company-to-parcel link against corporate registry sources, updating the verification status.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} companyName
+ * @param {ActionParam.PrimitiveType<"string">} companyType
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isVerified
+ * @param {ActionParam.PrimitiveType<"boolean">} [isVerified]
  * @param {ActionParam.PrimitiveType<"timestamp">} [linkedAt]
- * @param {ActionParam.PrimitiveType<"string">} linkedEntityName
- * @param {ActionParam.PrimitiveType<"double">} linkStrength
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} registrationNumber
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface verifyLink extends ActionDefinition<verifyLink.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'verifyLink';
-    description: 'Triggers the verify method to validate a company link against external registry sources.';
-    displayName: 'Verify Company Link';
+    description: 'Verify a company-to-parcel link against corporate registry sources, updating the verification status.';
+    displayName: 'Verify Link';
     modifiedEntities: {
       CompanyLink: {
         created: true;
