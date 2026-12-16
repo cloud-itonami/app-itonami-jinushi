@@ -1,10 +1,13 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { JurisdictionZone } from './JurisdictionZone.js';
 import type { BuildingStructure } from './BuildingStructure.js';
-import type { SocialSignal } from './SocialSignal.js';
+import type { JurisdictionZone } from './JurisdictionZone.js';
+import type { ValueTrendRecord } from './ValueTrendRecord.js';
 import type { CompanyLink } from './CompanyLink.js';
+import type { SocialSignal } from './SocialSignal.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -20,33 +23,40 @@ import type {
 
 export namespace LandParcel {
   export type PropertyKeys =
-    | 'coverageScore'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'ingestedAt'
-    | 'isReconciled'
-    | 'jurisdictionCode'
+    | 'landAreaSqft'
+    | 'ontologyVerificationState'
+    | 'osmId'
     | 'ownerType'
+    | 'parcelBbl'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'useCode'
+    | 'validationDigest'
+    | 'wdqsUri';
 
   export interface Links {
     readonly buildings: BuildingStructure.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
     readonly companyLinks: CompanyLink.ObjectSet;
-    readonly signals: SocialSignal.ObjectSet;
-    readonly zone: $SingleLinkAccessor<JurisdictionZone>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly socialSignal: $SingleLinkAccessor<SocialSignal>;
+    readonly valueTrends: ValueTrendRecord.ObjectSet;
+    readonly zones: JurisdictionZone.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CoverageScore'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly coverageScore: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,21 +90,21 @@ export namespace LandParcel {
     /**
      *   property status: active
      *
-     *   display name: 'IngestedAt'
+     *   display name: 'LandAreaSqft'
      */
-    readonly ingestedAt: $PropType['timestamp'] | undefined;
+    readonly landAreaSqft: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsReconciled'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isReconciled: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'JurisdictionCode'
+     *   display name: 'OsmId'
      */
-    readonly jurisdictionCode: $PropType['string'] | undefined;
+    readonly osmId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -104,15 +114,39 @@ export namespace LandParcel {
     /**
      *   property status: active
      *
+     *   display name: 'ParcelBbl'
+     */
+    readonly parcelBbl: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'UpdatedAt'
      */
     readonly updatedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
+     *   display name: 'UseCode'
+     */
+    readonly useCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'WdqsUri'
+     */
+    readonly wdqsUri: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -143,7 +177,7 @@ export interface LandParcel extends $ObjectTypeDefinition {
     strictProps: LandParcel.StrictProps;
     requiredProps: 'entityId';
     apiName: 'LandParcel';
-    description: 'A geospatial land parcel record ingested from raw acquisition artifacts (OSM, NYC PLUTO, WDQS) and reconciled into canonical form.';
+    description: 'A geospatial land parcel record ingested from NYC PLUTO, OSM, or WDQS sources and reconciled against ownership registries.';
     displayName: 'Land Parcel';
     icon: {
       type: 'blueprint';
@@ -152,16 +186,19 @@ export interface LandParcel extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       buildings: $ObjectMetadata.Link<BuildingStructure, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
       companyLinks: $ObjectMetadata.Link<CompanyLink, true>;
-      signals: $ObjectMetadata.Link<SocialSignal, true>;
-      zone: $ObjectMetadata.Link<JurisdictionZone, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      socialSignal: $ObjectMetadata.Link<SocialSignal, false>;
+      valueTrends: $ObjectMetadata.Link<ValueTrendRecord, true>;
+      zones: $ObjectMetadata.Link<JurisdictionZone, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -170,9 +207,9 @@ export interface LandParcel extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CoverageScore'
+       *   display name: 'CanonicalTargetId'
        */
-      coverageScore: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,21 +243,21 @@ export interface LandParcel extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IngestedAt'
+       *   display name: 'LandAreaSqft'
        */
-      ingestedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      landAreaSqft: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsReconciled'
+       *   display name: 'OntologyVerificationState'
        */
-      isReconciled: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'JurisdictionCode'
+       *   display name: 'OsmId'
        */
-      jurisdictionCode: $PropertyDef<'string', 'nullable', 'single'>;
+      osmId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -230,15 +267,39 @@ export interface LandParcel extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'ParcelBbl'
+       */
+      parcelBbl: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'UpdatedAt'
        */
       updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
+       *   display name: 'UseCode'
+       */
+      useCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'WdqsUri'
+       */
+      wdqsUri: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.LandParcel';
     status: 'ACTIVE';

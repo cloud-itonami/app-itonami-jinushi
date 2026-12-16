@@ -17,23 +17,39 @@ import type {
 
 export namespace JurisdictionZone {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'coveragePct'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
-    | 'meshId'
-    | 'parcelCount'
+    | 'lastCoverageCheck'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest'
-    | 'zoneCode';
+    | 'zoneCode'
+    | 'zoneName'
+    | 'zoneType';
 
   export interface Links {
-    readonly parcels: LandParcel.ObjectSet;
+    readonly parcel: $SingleLinkAccessor<LandParcel>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CoveragePct'
+     */
+    readonly coveragePct: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -67,21 +83,21 @@ export namespace JurisdictionZone {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'LastCoverageCheck'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly lastCoverageCheck: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MeshId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly meshId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ParcelCount'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly parcelCount: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -100,6 +116,18 @@ export namespace JurisdictionZone {
      *   display name: 'ZoneCode'
      */
     readonly zoneCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ZoneName'
+     */
+    readonly zoneName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ZoneType'
+     */
+    readonly zoneType: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -130,7 +158,7 @@ export interface JurisdictionZone extends $ObjectTypeDefinition {
     strictProps: JurisdictionZone.StrictProps;
     requiredProps: 'entityId';
     apiName: 'JurisdictionZone';
-    description: 'A geographic or administrative jurisdiction zone used to scope parcel and building ingestion.';
+    description: 'A geographic or regulatory jurisdiction zone (borough, council district, community board) used to scope parcel and building records.';
     displayName: 'Jurisdiction Zone';
     icon: {
       type: 'blueprint';
@@ -139,18 +167,30 @@ export interface JurisdictionZone extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      parcels: $ObjectMetadata.Link<LandParcel, true>;
+      parcel: $ObjectMetadata.Link<LandParcel, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CoveragePct'
+       */
+      coveragePct: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,21 +224,21 @@ export interface JurisdictionZone extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'LastCoverageCheck'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      lastCoverageCheck: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MeshId'
+       *   display name: 'OntologyVerificationState'
        */
-      meshId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ParcelCount'
+       *   display name: 'RepositoryAnchorId'
        */
-      parcelCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -217,6 +257,18 @@ export interface JurisdictionZone extends $ObjectTypeDefinition {
        *   display name: 'ZoneCode'
        */
       zoneCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ZoneName'
+       */
+      zoneName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ZoneType'
+       */
+      zoneType: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.JurisdictionZone';
     status: 'ACTIVE';

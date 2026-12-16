@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace emitDatom {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -22,12 +28,6 @@ export namespace emitDatom {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
-    };
-    emittedAt: {
-      displayName: 'EmittedAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
     };
     entityId: {
       displayName: 'EntityId';
@@ -47,22 +47,40 @@ export namespace emitDatom {
       nullable: false;
       type: 'string';
     };
-    relevanceScore: {
-      displayName: 'RelevanceScore';
+    landAreaSqft: {
+      displayName: 'LandAreaSqft';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'double';
     };
-    signalType: {
-      displayName: 'SignalType';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    osmId: {
+      displayName: 'OsmId';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    stateMachineState: {
-      displayName: 'StateMachineState';
+    ownerType: {
+      displayName: 'OwnerType';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    parcelBbl: {
+      displayName: 'ParcelBbl';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -71,8 +89,20 @@ export namespace emitDatom {
       nullable: true;
       type: 'timestamp';
     };
+    useCode: {
+      displayName: 'UseCode';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     validationDigest: {
       displayName: 'ValidationDigest';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    wdqsUri: {
+      displayName: 'WdqsUri';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -80,14 +110,14 @@ export namespace emitDatom {
   };
 
   /**
-   * Emits a processed social signal as a datom via the datom_emit method for downstream consumption.
+   * Emit a datom (entity-attribute-value triple) for a reconciled land parcel into the downstream datom store for graph traversal.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
-
-    readonly emittedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
@@ -95,21 +125,31 @@ export namespace emitDatom {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly relevanceScore: ActionParam.PrimitiveType<'double'>;
+    readonly landAreaSqft?: ActionParam.PrimitiveType<'double'> | null;
 
-    readonly signalType: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly stateMachineState: ActionParam.PrimitiveType<'string'>;
+    readonly osmId: ActionParam.PrimitiveType<'string'>;
+
+    readonly ownerType?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly parcelBbl: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
+    readonly useCode?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly wdqsUri: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Emits a processed social signal as a datom via the datom_emit method for downstream consumption.
+     * Emit a datom (entity-attribute-value triple) for a reconciled land parcel into the downstream datom store for graph traversal.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: emitDatom.Params,
@@ -124,31 +164,36 @@ export namespace emitDatom {
 }
 
 /**
- * Emits a processed social signal as a datom via the datom_emit method for downstream consumption.
+ * Emit a datom (entity-attribute-value triple) for a reconciled land parcel into the downstream datom store for graph traversal.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"timestamp">} [emittedAt]
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"double">} relevanceScore
- * @param {ActionParam.PrimitiveType<"string">} signalType
- * @param {ActionParam.PrimitiveType<"string">} stateMachineState
+ * @param {ActionParam.PrimitiveType<"double">} [landAreaSqft]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} osmId
+ * @param {ActionParam.PrimitiveType<"string">} [ownerType]
+ * @param {ActionParam.PrimitiveType<"string">} parcelBbl
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [useCode]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"string">} wdqsUri
  */
 export interface emitDatom extends ActionDefinition<emitDatom.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'emitDatom';
-    description: 'Emits a processed social signal as a datom via the datom_emit method for downstream consumption.';
+    description: 'Emit a datom (entity-attribute-value triple) for a reconciled land parcel into the downstream datom store for graph traversal.';
     displayName: 'Emit Datom';
     modifiedEntities: {
-      SocialSignal: {
+      LandParcel: {
         created: true;
         modified: false;
       };

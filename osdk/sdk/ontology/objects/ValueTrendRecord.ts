@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { BuildingStructure } from './BuildingStructure.js';
+import type { LandParcel } from './LandParcel.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,23 +17,40 @@ import type {
 
 export namespace ValueTrendRecord {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'computedAt'
     | 'createdAt'
-    | 'diffMagnitude'
+    | 'dvfPerSqft'
     | 'dvfValue'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'observedAt'
+    | 'isAnomalous'
+    | 'observationDate'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'trendDirection'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly building: $SingleLinkAccessor<BuildingStructure>;
+    readonly parcel: $SingleLinkAccessor<LandParcel>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ComputedAt'
+     */
+    readonly computedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -43,9 +60,9 @@ export namespace ValueTrendRecord {
     /**
      *   property status: active
      *
-     *   display name: 'DiffMagnitude'
+     *   display name: 'DvfPerSqft'
      */
-    readonly diffMagnitude: $PropType['double'] | undefined;
+    readonly dvfPerSqft: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -79,9 +96,27 @@ export namespace ValueTrendRecord {
     /**
      *   property status: active
      *
-     *   display name: 'ObservedAt'
+     *   display name: 'IsAnomalous'
      */
-    readonly observedAt: $PropType['timestamp'] | undefined;
+    readonly isAnomalous: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ObservationDate'
+     */
+    readonly observationDate: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +165,7 @@ export interface ValueTrendRecord extends $ObjectTypeDefinition {
     strictProps: ValueTrendRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ValueTrendRecord';
-    description: 'A computed value trend observation derived from DVF values and diff methods for property valuation tracking.';
+    description: 'A computed value-trend data point for a land parcel, derived from DVF (deed transfer) values and market signals.';
     displayName: 'Value Trend Record';
     icon: {
       type: 'blueprint';
@@ -139,18 +174,30 @@ export interface ValueTrendRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      building: $ObjectMetadata.Link<BuildingStructure, false>;
+      parcel: $ObjectMetadata.Link<LandParcel, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ComputedAt'
+       */
+      computedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -160,9 +207,9 @@ export interface ValueTrendRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DiffMagnitude'
+       *   display name: 'DvfPerSqft'
        */
-      diffMagnitude: $PropertyDef<'double', 'nullable', 'single'>;
+      dvfPerSqft: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,9 +243,27 @@ export interface ValueTrendRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ObservedAt'
+       *   display name: 'IsAnomalous'
        */
-      observedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isAnomalous: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ObservationDate'
+       */
+      observationDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

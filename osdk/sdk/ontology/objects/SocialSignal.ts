@@ -17,23 +17,33 @@ import type {
 
 export namespace SocialSignal {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'emittedAt'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'isVerified'
+    | 'ontologyVerificationState'
     | 'relevanceScore'
-    | 'signalType'
-    | 'stateMachineState'
+    | 'repositoryAnchorId'
+    | 'signalText'
+    | 'signalTimestamp'
+    | 'sourcePlatform'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly parcel: $SingleLinkAccessor<LandParcel>;
+    readonly corroboratedParcels: LandParcel.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -46,12 +56,6 @@ export namespace SocialSignal {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EmittedAt'
-     */
-    readonly emittedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -73,21 +77,45 @@ export namespace SocialSignal {
     /**
      *   property status: active
      *
+     *   display name: 'IsVerified'
+     */
+    readonly isVerified: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'RelevanceScore'
      */
     readonly relevanceScore: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SignalType'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly signalType: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StateMachineState'
+     *   display name: 'SignalText'
      */
-    readonly stateMachineState: $PropType['string'] | undefined;
+    readonly signalText: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SignalTimestamp'
+     */
+    readonly signalTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourcePlatform'
+     */
+    readonly sourcePlatform: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +158,7 @@ export interface SocialSignal extends $ObjectTypeDefinition {
     strictProps: SocialSignal.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SocialSignal';
-    description: 'A social post or signal ingested via the social method and processed through the state machine for ownership intelligence.';
+    description: 'A social media or public signal related to land ownership, used as a corroborating input for reconciliation confidence.';
     displayName: 'Social Signal';
     icon: {
       type: 'blueprint';
@@ -139,18 +167,24 @@ export interface SocialSignal extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      parcel: $ObjectMetadata.Link<LandParcel, false>;
+      corroboratedParcels: $ObjectMetadata.Link<LandParcel, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -163,12 +197,6 @@ export interface SocialSignal extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EmittedAt'
-       */
-      emittedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,21 +218,45 @@ export interface SocialSignal extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'IsVerified'
+       */
+      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'RelevanceScore'
        */
       relevanceScore: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SignalType'
+       *   display name: 'RepositoryAnchorId'
        */
-      signalType: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StateMachineState'
+       *   display name: 'SignalText'
        */
-      stateMachineState: $PropertyDef<'string', 'nullable', 'single'>;
+      signalText: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SignalTimestamp'
+       */
+      signalTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourcePlatform'
+       */
+      sourcePlatform: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

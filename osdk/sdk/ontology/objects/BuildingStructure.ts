@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { LandParcel } from './LandParcel.js';
-import type { ValueTrendRecord } from './ValueTrendRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,37 +17,34 @@ import type {
 
 export namespace BuildingStructure {
   export type PropertyKeys =
-    | 'buildingHeight'
-    | 'confidenceLevel'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'footprintArea'
+    | 'footprintAreaSqft'
     | 'governanceStatus'
-    | 'lastVerifiedAt'
-    | 'sourceDataset'
+    | 'grossFloorArea'
+    | 'ontologyVerificationState'
+    | 'osmId'
+    | 'plutoBin'
+    | 'repositoryAnchorId'
+    | 'storyCount'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'yearBuilt';
 
   export interface Links {
     readonly parcel: $SingleLinkAccessor<LandParcel>;
-    readonly trends: ValueTrendRecord.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BuildingHeight'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly buildingHeight: $PropType['double'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ConfidenceLevel'
-     */
-    readonly confidenceLevel: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -76,9 +72,9 @@ export namespace BuildingStructure {
     /**
      *   property status: active
      *
-     *   display name: 'FootprintArea'
+     *   display name: 'FootprintAreaSqft'
      */
-    readonly footprintArea: $PropType['double'] | undefined;
+    readonly footprintAreaSqft: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -88,15 +84,39 @@ export namespace BuildingStructure {
     /**
      *   property status: active
      *
-     *   display name: 'LastVerifiedAt'
+     *   display name: 'GrossFloorArea'
      */
-    readonly lastVerifiedAt: $PropType['timestamp'] | undefined;
+    readonly grossFloorArea: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceDataset'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly sourceDataset: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OsmId'
+     */
+    readonly osmId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PlutoBin'
+     */
+    readonly plutoBin: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StoryCount'
+     */
+    readonly storyCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -109,6 +129,12 @@ export namespace BuildingStructure {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'YearBuilt'
+     */
+    readonly yearBuilt: $PropType['integer'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -139,7 +165,7 @@ export interface BuildingStructure extends $ObjectTypeDefinition {
     strictProps: BuildingStructure.StrictProps;
     requiredProps: 'entityId';
     apiName: 'BuildingStructure';
-    description: 'A building footprint or structure record derived from OSM buildings or NYC PLUTO sources.';
+    description: 'A building footprint or structure record derived from OSM or NYC PLUTO, linked to its parent land parcel.';
     displayName: 'Building Structure';
     icon: {
       type: 'blueprint';
@@ -148,14 +174,13 @@ export interface BuildingStructure extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       parcel: $ObjectMetadata.Link<LandParcel, false>;
-      trends: $ObjectMetadata.Link<ValueTrendRecord, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,15 +189,9 @@ export interface BuildingStructure extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BuildingHeight'
+       *   display name: 'CanonicalTargetId'
        */
-      buildingHeight: $PropertyDef<'double', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ConfidenceLevel'
-       */
-      confidenceLevel: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,9 +219,9 @@ export interface BuildingStructure extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FootprintArea'
+       *   display name: 'FootprintAreaSqft'
        */
-      footprintArea: $PropertyDef<'double', 'nullable', 'single'>;
+      footprintAreaSqft: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -212,15 +231,39 @@ export interface BuildingStructure extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastVerifiedAt'
+       *   display name: 'GrossFloorArea'
        */
-      lastVerifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      grossFloorArea: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceDataset'
+       *   display name: 'OntologyVerificationState'
        */
-      sourceDataset: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OsmId'
+       */
+      osmId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PlutoBin'
+       */
+      plutoBin: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StoryCount'
+       */
+      storyCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,6 +276,12 @@ export interface BuildingStructure extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'YearBuilt'
+       */
+      yearBuilt: $PropertyDef<'integer', 'nullable', 'single'>;
     };
     rid: 'ri.BuildingStructure';
     status: 'ACTIVE';

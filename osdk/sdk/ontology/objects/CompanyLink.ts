@@ -17,6 +17,9 @@ import type {
 
 export namespace CompanyLink {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'companyName'
+    | 'companyType'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
@@ -24,8 +27,9 @@ export namespace CompanyLink {
     | 'governanceStatus'
     | 'isVerified'
     | 'linkedAt'
-    | 'linkedEntityName'
-    | 'linkStrength'
+    | 'ontologyVerificationState'
+    | 'registrationNumber'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
@@ -34,6 +38,24 @@ export namespace CompanyLink {
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CompanyName'
+     */
+    readonly companyName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CompanyType'
+     */
+    readonly companyType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -79,15 +101,21 @@ export namespace CompanyLink {
     /**
      *   property status: active
      *
-     *   display name: 'LinkedEntityName'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly linkedEntityName: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LinkStrength'
+     *   display name: 'RegistrationNumber'
      */
-    readonly linkStrength: $PropType['double'] | undefined;
+    readonly registrationNumber: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +158,7 @@ export interface CompanyLink extends $ObjectTypeDefinition {
     strictProps: CompanyLink.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CompanyLink';
-    description: 'An entity link between a land parcel or building and a corporate entity, established via the company_link method.';
+    description: 'A link between a land parcel and a corporate entity, derived from deed records or corporate registry lookups.';
     displayName: 'Company Link';
     icon: {
       type: 'blueprint';
@@ -139,10 +167,10 @@ export interface CompanyLink extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       parcel: $ObjectMetadata.Link<LandParcel, false>;
@@ -151,6 +179,24 @@ export interface CompanyLink extends $ObjectTypeDefinition {
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CompanyName'
+       */
+      companyName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CompanyType'
+       */
+      companyType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,15 +242,21 @@ export interface CompanyLink extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LinkedEntityName'
+       *   display name: 'OntologyVerificationState'
        */
-      linkedEntityName: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LinkStrength'
+       *   display name: 'RegistrationNumber'
        */
-      linkStrength: $PropertyDef<'double', 'nullable', 'single'>;
+      registrationNumber: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
